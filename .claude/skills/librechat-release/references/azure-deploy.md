@@ -30,3 +30,9 @@ staging into production.
   travels with the swap.
 - After a major upstream bump, read the staging container log for `Index build failed` and "migration
   required" warnings and check them against `UPGRADING.md` before swapping.
+- **Major-version cutover with a database migration** (v0.9.0 was the first): staging and production share one
+  Atlas database, and Azure refuses to swap while either slot is stopped. Sequence used: `mongodump` backup,
+  stop both slots, run `npm run migrate:tenant-indexes` from a machine on the Atlas IP allowlist, start
+  staging and check the log has no `Index build failed`, then set the production slot's image tag and
+  changed app settings directly (instead of swapping) and start it. Do not start the old version against the
+  migrated database.
