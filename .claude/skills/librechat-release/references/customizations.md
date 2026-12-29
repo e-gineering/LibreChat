@@ -57,8 +57,10 @@ Only IMG is deployed today, but the design accommodates more clients without cod
   - `dev-branch-images.yml` — always failed on `Login to Docker Hub` (no `DOCKERHUB_*` secrets);
     the fork deploys by tag, not dev image.
   - `deploy-dev.yml` (Update Test Server) — chained `workflow_run` off the dev-branch build above.
-  - `gitnexus-index.yml`, `gitnexus-deploy.yml`, `gitnexus-cleanup-pr.yml`, `gitnexus-pr-command.yml`
-    — unused upstream GitNexus integration that ran on every dev push/PR.
+  - `playwright-timings.yml` — unused on the fork.
+  - If upstream deletes a workflow the fork had renamed to `.hold`, `git apply --3way` fails on the
+    whole patch ("does not exist in index") and applies nothing. Re-run it with
+    `--exclude='<path>*'` for each such file (v0.9.0: `codegraph-e2e-vote-gate.yml`).
 
 > Other upstream workflows are left untouched but are **dormant on the fork**: NPM publishes
 > (`client`/`data-provider`/`data-schemas`), `dev-images`, `locize-i18n-sync`, `generate_embeddings`
@@ -68,7 +70,8 @@ Only IMG is deployed today, but the design accommodates more clients without cod
 > same way (rename to `.hold`).
 
 ### Backend
-- `api/server/middleware/limiters/*.js` — minor rate-limiter `keyGenerator` annotations/IP-parsing notes.
+- None beyond `config.js`. (The rate-limiter comment annotations were dropped in v0.9.0 when upstream
+  moved the limiter logic into `packages/api`; they were comments only.)
 
 ## Traps (the things that broke or nearly broke)
 
@@ -124,3 +127,14 @@ git diff upstream/main..HEAD --stat   # ~27–28 files, all from the inventory a
 git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- . ':(exclude)*.pdf'   # no conflict markers
 git ls-tree HEAD eg-startup.sh        # 100755
 ```
+
+### 9. Auth and landing screens were redesigned in v0.9.0
+`AuthLayout.tsx`, `Startup.tsx` and `Landing.tsx` no longer match the old fork hunks, so they are ported
+by hand: take upstream's file and add the fork lines marked with a `Fork:` comment (custom logo image in
+place of `<Logo>` / `ConvoIcon`, the `customCss` link effect, and `customWelcomeMessage` overriding the
+`/login` title). Upstream removed the `com_auth_welcome_back` key (the sign-in title is now
+`com_auth_sign_in_to`), so the fork re-adds it next to `com_auth_welcome_back_img_conditional`, and
+`config.js` sends `customWelcomeMessage` only when `CUSTOM_WELCOME_BACK` is set.
+
+Upstream now has native branding (`interface.logo` / `APP_LOGO_URL`, `interface.theme`,
+`interface.customWelcome`). Moving IMG onto those would retire most of the theming footprint.
