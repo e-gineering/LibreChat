@@ -98,6 +98,12 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
   const selectedAgent =
     isAgent && conversation?.agent_id != null ? agentsMap?.[conversation.agent_id] : undefined;
 
+  /** Fork: per-client logo (`CUSTOM_LOGO_PATH`) replaces the entity icon on the landing. */
+  const customLogo = startupConfig?.customLogo;
+  const hasCustomLogo =
+    customLogo != null && customLogo !== '' && customLogo !== '/assets/logo.svg';
+  const isImgTheme = customLogo?.includes('/assets/themes/img') ?? false;
+
   const configuredWelcome = startupConfig?.interface?.customWelcome;
   /* A plain string is taken as written; a map with no usable entry counts as unset. */
   const customWelcome =
@@ -190,27 +196,34 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
       >
         <div ref={contentRef} className="flex max-w-full min-w-0 flex-col items-center gap-0 p-2">
           <div
-            className={`flex max-w-full min-w-0 ${textHasMultipleLines ? 'flex-col' : 'flex-col md:flex-row'} items-center justify-center gap-2`}
+            className={`flex max-w-full min-w-0 ${isImgTheme || textHasMultipleLines ? 'flex-col' : 'flex-col md:flex-row'} items-center justify-center gap-2`}
           >
             {showIcon && (
               <div
-                className={`relative size-10 shrink-0 justify-center ${textHasMultipleLines ? 'mb-2' : ''}`}
+                className={`relative ${isImgTheme ? 'size-32' : 'size-10'} shrink-0 justify-center ${textHasMultipleLines ? 'mb-2' : ''}`}
               >
-                <div className="avatar-stroke size-full rounded-full dark:after:shadow-none">
-                  {isTemporary ? (
-                    <div className={containerClassName}>
-                      <HatGlasses className="text-text-primary h-2/3 w-2/3" aria-hidden="true" />
-                    </div>
-                  ) : (
-                    <ConvoIcon
-                      agentsMap={agentsMap}
-                      conversation={conversation}
-                      endpointsConfig={endpointsConfig}
-                      context="landing"
-                      size={41}
-                    />
-                  )}
-                </div>
+                {hasCustomLogo && !isTemporary ? (
+                  <img
+                    src={customLogo}
+                    alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
+                  />
+                ) : (
+                  <div className="avatar-stroke size-full rounded-full dark:after:shadow-none">
+                    {isTemporary ? (
+                      <div className={containerClassName}>
+                        <HatGlasses className="text-text-primary h-2/3 w-2/3" aria-hidden="true" />
+                      </div>
+                    ) : (
+                      <ConvoIcon
+                        agentsMap={agentsMap}
+                        conversation={conversation}
+                        endpointsConfig={endpointsConfig}
+                        context="landing"
+                        size={41}
+                      />
+                    )}
+                  </div>
+                )}
                 {startupConfig?.showBirthdayIcon && (
                   <TooltipAnchor
                     className="absolute inset-e-2 bottom-[1.6875rem]"

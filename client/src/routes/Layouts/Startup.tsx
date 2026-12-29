@@ -51,6 +51,12 @@ export default function StartupLayout({ isAuthenticated }: { isAuthenticated?: b
   const localize = useLocalize();
   const navigate = useNavigate();
   const location = useLocation();
+  /** Fork: `CUSTOM_WELCOME_BACK` names a translation key that replaces the sign-in title. */
+  const customWelcomeKey = startupConfig?.customWelcomeMessage as TranslationKeys | undefined;
+  const routeHeader =
+    location.pathname === '/login' && customWelcomeKey
+      ? customWelcomeKey
+      : headerMap[location.pathname];
 
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
@@ -105,7 +111,7 @@ export default function StartupLayout({ isAuthenticated }: { isAuthenticated?: b
 
   return (
     <AuthLayout
-      header={header(headerText ?? headerMap[location.pathname])}
+      header={header(headerText ?? routeHeader)}
       description={
         headerText == null && descriptionMap[location.pathname] != null
           ? localize(descriptionMap[location.pathname])

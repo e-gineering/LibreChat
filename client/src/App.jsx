@@ -7,6 +7,7 @@ import { LazyImportProvider } from '@librechat/chat/react';
 import { IconMotion, ToastProvider, useInputModality } from '@librechat/client';
 import { QueryClient, QueryClientProvider, MutationCache } from '@tanstack/react-query';
 import { FilesHostProvider, appFilesHost } from '~/Providers/FilesHostContext';
+import CustomStyleLoader from '~/components/System/CustomStyleLoader';
 import WakeLockManager from '~/components/System/WakeLockManager';
 import QueryDevtoolsGate from '~/components/QueryDevtoolsGate';
 import LanguageSync from '~/components/System/LanguageSync';
@@ -92,6 +93,7 @@ const App = () => {
                         </UpdateHost>
                       </FilesHostProvider>
                     </LazyImportProvider>
+                    <CustomStyleLoader />
                     <WakeLockManager />
                     <QueryDevtoolsGate />
                     {/* Settings makes the app's root inert, so toasts live beside it. */}

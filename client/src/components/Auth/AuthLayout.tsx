@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CloudOff } from 'lucide-react';
 import { Button, Skeleton } from '@librechat/client';
 import { TStartupConfig } from 'librechat-data-provider';
@@ -111,6 +111,24 @@ function AuthLayout({
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     setMeasured(isSettled && height > 0 ? height / rem : null);
   }, [pathname, isSettled, headHidden]);
+  /** Fork: per-client stylesheet (`CUSTOM_CSS`) on the auth screens. */
+  const customCss = startupConfig?.customCss;
+  useEffect(() => {
+    if (!customCss) {
+      return;
+    }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = customCss;
+    document.head.appendChild(link);
+    return () => {
+      document.head.removeChild(link);
+    };
+  }, [customCss]);
+  /** Fork: per-client logo (`CUSTOM_LOGO_PATH`); the server sends the bundled logo when unset. */
+  const customLogo = startupConfig?.customLogo;
+  const hasCustomLogo =
+    customLogo != null && customLogo !== '' && customLogo !== '/assets/logo.svg';
   const renderRouteError = () => {
     if (error != null && error) {
       return <ErrorMessage className="mt-4">{localize(error)}</ErrorMessage>;
@@ -148,8 +166,18 @@ function AuthLayout({
       <>
         {!headHidden && (
           <div className="flex w-full flex-col items-center gap-5">
-            <div className="flex h-10 w-full items-center justify-center">
-              <Logo className="h-full w-full" titleFallback />
+            <div
+              className={`flex w-full items-center justify-center ${hasCustomLogo ? 'h-24' : 'h-10'}`}
+            >
+              {hasCustomLogo ? (
+                <img
+                  src={customLogo}
+                  className="h-full w-full object-contain"
+                  alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
+                />
+              ) : (
+                <Logo className="h-full w-full" titleFallback />
+              )}
             </div>
             {header != null && header !== '' ? (
               <AuthTitle title={header} description={description} />
