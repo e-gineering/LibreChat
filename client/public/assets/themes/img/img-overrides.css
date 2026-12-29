@@ -8,12 +8,17 @@
     --surface-submit-hover: 0 144 183; /* #0090b7 */
 }
 
-.bg-surface-primary-alt {
+/* The sidebar moved from bg-surface-primary-alt to bg-surface-sidebar in v0.9.0. */
+.bg-surface-primary-alt, .bg-surface-sidebar {
     background-color: #e6f5fb; /* Light blue sidebar background */
 }
 
 .dark .bg-surface-primary-alt {
     background-color: rgb(var(--surface-primary-alt));
+}
+
+.dark .bg-surface-sidebar {
+    background-color: rgb(var(--surface-sidebar));
 }
 
 .text-text-primary, .text-text-secondary, .text-black {
