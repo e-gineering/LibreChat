@@ -24,3 +24,9 @@ staging into production.
   the fork's build workflow pushing `:latest` is harmless even for `.EGN` tags.
 - Long-term backlog (see `project_mount_config` memory): mounting `librechat.yaml` via Azure Files would
   let config-only changes skip the ~2-hour image rebuild entirely.
+- **`TRUST_PROXY=1` is required from v0.9.0.** Without it the app trusts no proxy, the OpenID session
+  cookie is never set behind the App Service front end, and Microsoft sign-in fails with "Authentication
+  failed" (log: `Unable to verify authorization request state`). It is a non-sticky app setting, so it
+  travels with the swap.
+- After a major upstream bump, read the staging container log for `Index build failed` and "migration
+  required" warnings and check them against `UPGRADING.md` before swapping.
