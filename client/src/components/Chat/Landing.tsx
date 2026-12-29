@@ -145,7 +145,9 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
     if (contentRef.current) {
       setContentHeight(contentRef.current.offsetHeight);
     }
-  }, [lineCount, description, selectedAgent, remScale]);
+    /* Fork: the client logo arrives with the startup config and stacks above the greeting, so the
+       height is read again once it shows. */
+  }, [lineCount, description, selectedAgent, remScale, showIcon, isImgTheme]);
 
   const getDynamicMargin = useMemo(() => {
     let margin = 'mb-0';
