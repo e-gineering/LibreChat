@@ -4,12 +4,17 @@
 services:
   api:
     container_name: LibreChat
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
     ports:
       - "${PORT}:${PORT}"
     depends_on:
       - mongodb
       - rag_api
-    image: registry.librechat.ai/librechat-ai/librechat-dev:latest
+    # image: registry.librechat.ai/librechat-ai/librechat-dev:latest
     restart: always
     # Shutdown drains provider streams and finalizes runs for up to 60 s before force-exiting;
     # keep this above that budget (the Compose default is 10 s, which kills runs mid-drain).

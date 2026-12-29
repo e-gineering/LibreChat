@@ -4,7 +4,8 @@
 FROM docker.io/library/node:24.24.0-alpine AS node
 
 RUN apk upgrade --no-cache
-RUN apk add --no-cache bash jemalloc fontconfig font-dejavu
+# curl is needed for the eg-startup.sh script
+RUN apk add --no-cache bash jemalloc fontconfig font-dejavu curl
 RUN apk add --no-cache python3 py3-pip
 
 # Set environment variable to use jemalloc
